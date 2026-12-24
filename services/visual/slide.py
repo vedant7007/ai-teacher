@@ -36,8 +36,9 @@ def strip_markdown(text: str) -> str:
     Applied before TTS and before display so the two stay in sync.
     """
     s = text or ""
-    s = re.sub(r"\*\*(.+?)\*\*", lambda m: m.group(1), s)
-    s = re.sub(r"\*(.+?)\*", lambda m: m.group(1), s)
+    # Markers must hug the text, so `I * R * t` keeps its multiplication signs.
+    s = re.sub(r"\*\*(?=\S)(.+?)(?<=\S)\*\*", lambda m: m.group(1), s)
+    s = re.sub(r"(?<!\*)\*(?=[^\s*])(.+?)(?<=[^\s*])\*(?!\*)", lambda m: m.group(1), s)
     s = re.sub(r"__(.+?)__", lambda m: m.group(1), s)
     s = re.sub(r"`(.+?)`", lambda m: m.group(1), s)
     s = re.sub(r"^\s{0,3}#{1,6}\s+", "", s, flags=re.MULTILINE)
