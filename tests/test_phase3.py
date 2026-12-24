@@ -132,7 +132,8 @@ def test_every_visual_kind_renders(plan):
     for beat in plan.beats:
         html = render_slide(beat, [], title=beat.intent)
         assert "<!doctype html>" in html.lower()
-        assert beat.visual.reason[:20] in html, "the why-this-visual line must be shown"
+        # the why-this-visual line is internal, it lives in the trace panel
+        assert beat.visual.reason[:20] not in html
     assert kinds <= {"equation", "graph", "diagram", "code", "bullets"}
 
 
