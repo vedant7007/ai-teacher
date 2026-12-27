@@ -1,6 +1,6 @@
 import pytest
 
-from services.llm import cache
+from services.llm import cache, router
 
 
 @pytest.fixture(autouse=True)
@@ -35,3 +35,13 @@ def test_corrupt_entry_is_a_miss():
     (cache.CACHE_DIR / f"{k}.json").write_text('{"text": "half', encoding="utf-8")
     assert cache.get(k) is None
 
+
+def test_complete_json_strips_prose_around_object(monkeypatch):
+    monkeypatch.setattr(router, "complete", lambda *a, **k: 'Sure! {"a": 1} hope it helps')
+    assert router.complete_json("p", purpose="t") == {"a": 1}
+
+
+def test_complete_json_raises_truncated_on_unclosed_object(monkeypatch):
+    monkeypatch.setattr(router, "complete", lambda *a, **k: '{"beats": [{"id": 1}')
+    with pytest.raises(router.TruncatedResponse):
+        router.complete_json("p", purpose="t")

@@ -213,7 +213,9 @@ def complete_json(prompt: str, *, purpose: str, **kw) -> dict:
         return json.loads(raw)
     except json.JSONDecodeError:
         start, end = raw.find("{"), raw.rfind("}")
-        if start == -1 or end <= start:
+        # rfind can land on an inner brace of a cut-off object, so also check
+        # that the braces balance before calling it a schema mistake.
+        if start == -1 or end <= start or raw.count("{") > raw.count("}"):
             raise TruncatedResponse(
                 f"no complete JSON object in {len(raw)} chars; "
                 f"tail={raw[-120:]!r}"
