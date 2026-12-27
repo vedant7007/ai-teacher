@@ -122,7 +122,7 @@ misconceptions:
     concept: resistors_in_parallel
     summary: Adds resistances directly when they are in parallel.
     trigger_patterns:
-      - "parallel.{0,24}(add|sum|jodo)"
+      - "parallel(?!.{0,24}(reciprocal|1\\s*/)).{0,24}(add|sum|jodo)"
       - "R\\s*=\\s*R1\\s*\\+\\s*R2.{0,24}parallel"
       - "पार्श्व.{0,24}(जोड़|योग)"
       - "समांतर.{0,24}(जोड़|योग)"
@@ -400,8 +400,8 @@ misconceptions:
     concept: immunity
     summary: Thinks antibiotics work against viruses.
     trigger_patterns:
-      - "antibiotic.{0,24}(virus|viral|cold|flu)"
-      - "एंटीबायोटिक.{0,24}(वायरस|वाइरस|सर्दी)"
+      - "antibiotic(?!.{0,24}\\b(not|no|don't|cannot|can't|won't|never|nahi)\\b).{0,24}(virus|viral|cold|flu)"
+      - "एंटीबायोटिक(?!.{0,24}नहीं).{0,24}(वायरस|वाइरस|सर्दी)"
     correct_model: >
       Antibiotics target bacterial structures and processes. Viruses lack those
       structures, so antibiotics have no effect on viral infections.
