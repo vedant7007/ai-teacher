@@ -41,10 +41,11 @@ def record(
     prompt_chars: int = 0,
     completion_chars: int = 0,
     ok: bool = True,
+    provider: str | None = None,
 ) -> None:
     entry = {
         "day": date.today().isoformat(),
-        "provider": _provider(model),
+        "provider": provider or _provider(model),
         "model": model,
         "purpose": purpose,
         "billed": billed,

@@ -166,7 +166,7 @@ def complete(
             hit = cache.get(ck)
             if hit is not None:
                 budget.record(
-                    model=model, purpose=purpose, billed=False, latency_ms=0,
+                    provider=provider, model=model, purpose=purpose, billed=False, latency_ms=0,
                     prompt_chars=len(prompt), completion_chars=len(hit),
                 )
                 return hit
@@ -176,14 +176,14 @@ def complete(
             text = call(prompt, model, json_mode, temperature)
         except TruncatedResponse:
             budget.record(
-                model=model, purpose=purpose, billed=True,
+                provider=provider, model=model, purpose=purpose, billed=True,
                 latency_ms=int((time.perf_counter() - started) * 1000),
                 prompt_chars=len(prompt), ok=False,
             )
             raise
         except Exception as exc:  # noqa: BLE001 - any provider error falls through
             budget.record(
-                model=model, purpose=purpose, billed=True,
+                provider=provider, model=model, purpose=purpose, billed=True,
                 latency_ms=int((time.perf_counter() - started) * 1000),
                 prompt_chars=len(prompt), ok=False,
             )
@@ -191,7 +191,7 @@ def complete(
             continue
 
         budget.record(
-            model=model, purpose=purpose, billed=True,
+            provider=provider, model=model, purpose=purpose, billed=True,
             latency_ms=int((time.perf_counter() - started) * 1000),
             prompt_chars=len(prompt), completion_chars=len(text),
         )
