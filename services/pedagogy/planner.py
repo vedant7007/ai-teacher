@@ -87,10 +87,12 @@ def _intake_fallback(request: str) -> LearnerProfile:
     UNITS = {"minute": 1, "min": 1, "मिनट": 1, "minut": 1,
              "hour": 60, "hr": 60, "घंटे": 60, "घंटा": 60, "ghante": 60,
              "day": 1440, "दिन": 1440}
-    m = re.search(r"(\d+)\s*(" + "|".join(sorted(UNITS, key=len, reverse=True)) + r")", r)
+    unit_re = "|".join(sorted(UNITS, key=len, reverse=True))
+    # "1.5 hours" and "1 hour 30 minutes" both mean 90.
+    parts = re.findall(r"(\d+(?:\.\d+)?)\s*(" + unit_re + r")", r)
     minutes = 20
-    if m:
-        minutes = int(m.group(1)) * UNITS[m.group(2)]
+    if parts:
+        minutes = round(sum(float(n) * UNITS[u] for n, u in parts))
     level = ("advanced" if "advanced" in r else
              "intermediate" if "intermediate" in r else "beginner")
     topic = None

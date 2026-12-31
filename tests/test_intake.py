@@ -24,3 +24,17 @@ from services.pedagogy.planner import _intake_fallback
 )
 def test_language_detection(request_text, expect_lang):
     assert _intake_fallback(request_text).language == expect_lang
+
+
+@pytest.mark.parametrize(
+    "request_text,expect_minutes",
+    [
+        ("Teach me Chapter 4 in 20 minutes", 20),
+        ("I have 1.5 hours, teach me optics", 90),
+        ("Teach me in 1 hour 30 minutes", 90),
+        ("2 ghante mein samjhao", 120),
+        ("Teach me Ohm's law", 20),
+    ],
+)
+def test_time_budget(request_text, expect_minutes):
+    assert _intake_fallback(request_text).time_budget_minutes == expect_minutes
