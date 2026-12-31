@@ -38,3 +38,17 @@ def test_language_detection(request_text, expect_lang):
 )
 def test_time_budget(request_text, expect_minutes):
     assert _intake_fallback(request_text).time_budget_minutes == expect_minutes
+
+
+@pytest.mark.parametrize(
+    "request_text,expect",
+    [
+        ("Ask me questions and test me at the end", True),
+        ("Quiz me at the end", True),
+        ("I have an exam tomorrow, teach me optics", True),
+        ("Teach me the latest on circuits", False),
+        ("Explain the contest rules of physics olympiad", False),
+    ],
+)
+def test_final_test_flag(request_text, expect):
+    assert _intake_fallback(request_text).wants_final_test is expect

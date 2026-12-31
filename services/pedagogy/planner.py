@@ -101,7 +101,8 @@ def _intake_fallback(request: str) -> LearnerProfile:
         topic = tm.group(1)
     return LearnerProfile(
         level=level, language=lang, time_budget_minutes=minutes, topic=topic,
-        wants_questions_during="question" in r, wants_final_test="test" in r,
+        wants_questions_during="question" in r,
+        wants_final_test=bool(re.search(r"\b(test|quiz|exam)", r)),
     )
 
 
