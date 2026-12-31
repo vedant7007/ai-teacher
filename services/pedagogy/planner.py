@@ -68,14 +68,21 @@ def _intake_fallback(request: str) -> LearnerProfile:
     """Deterministic profile when the model or the network is unavailable."""
     r = request.lower()
     lang = "en-IN"
-    if re.search(r"[ऀ-ॿ]", request):
-        lang = "hi-IN"
+    NAMED = {"hindi": "hi-IN", "telugu": "te-IN", "tamil": "ta-IN",
+             "marathi": "mr-IN", "bengali": "bn-IN", "bangla": "bn-IN"}
+    named = [code for name, code in NAMED.items() if name in r]
+    if re.search(r"[ఀ-౿]", request):
+        lang = "te-IN"
+    elif re.search(r"[஀-௿]", request):
+        lang = "ta-IN"
+    elif re.search(r"[ঀ-৿]", request):
+        lang = "bn-IN"
+    elif re.search(r"[ऀ-ॿ]", request):
+        lang = "mr-IN" if ("मराठी" in request or "mr-IN" in named) else "hi-IN"
     elif any(w in r for w in ("hinglish", "mujhe", "samjhao", "chahiye")):
         lang = "hinglish"
-    elif "hindi" in r:
-        lang = "hi-IN"
-    elif "telugu" in r:
-        lang = "te-IN"
+    elif named:
+        lang = named[0]
     # Hindi and Hinglish requests name the unit in Devanagari or Roman script.
     UNITS = {"minute": 1, "min": 1, "मिनट": 1, "minut": 1,
              "hour": 60, "hr": 60, "घंटे": 60, "घंटा": 60, "ghante": 60,
